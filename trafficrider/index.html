@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en-us">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Traffic Rider</title>
+  <base href="https://cdn.jsdelivr.net/gh/0xPYROSPHERE/one-ccg@main/trafficrider/">
+  <link rel="stylesheet" href="TemplateData/style.css">
+  <script>
+    window.fileMergerConfig = {
+      files: [
+        {name: "240926.data.unityweb", parts: 5},
+        {name: "240926.wasm.unityweb", parts: 2}
+      ],
+      basePath: "Build/",
+      debug: true
+    };
+  </script>
+  <base href="https://cdn.jsdelivr.net/gh/0xPYROSPHERE/one-ccg@1d17542c916fa547a17ed4b4673c44c09cf36915/sloperidercity/">
+</head>
+
+<body class="dark">
+  <div id="unity-container" class="unity-desktop">
+    <canvas id="unity-canvas"></canvas>
+  </div>
+  <div id="loading-cover" style="display:none;">
+    <div id="unity-loading-bar">
+      <img src="loading.png?v=1" id="bg" style="width: 100%; height: 100%;object-fit: cover;">
+      <canvas id="logo-canvas" style="position: absolute; background-color: transparent;">
+        <img src="loading_bg.png" id="ld_bar">
+        <img src="loading_mask.png" id="ld_mask">
+        <img src="loading_bg_mask.png" id="ld_bar_mask">
+      </canvas>
+    </div>
+  </div>
+
+  <script>
+    const container = document.querySelector("#unity-container");
+    const canvas = document.querySelector("#unity-canvas");
+    const loadingCover = document.querySelector("#loading-cover");
+    const fullscreenButton = document.querySelector("#unity-fullscreen-button");
+
+    const buildUrl = "Build";
+    const loaderUrl = buildUrl + "/240926.loader.js";
+    const config = {
+      dataUrl: buildUrl + "/240926.data.unityweb",
+      frameworkUrl: buildUrl + "/240926.framework.js.unityweb",
+      codeUrl: buildUrl + "/240926.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "GM Soft",
+      productName: "Traffic Rider",
+      productVersion: "1.0",
+    };
+
+
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+      container.className = "unity-mobile";
+      config.devicePixelRatio = 1;
+    }
+
+    loadingCover.style.display = "";
+
+    var script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = () => {
+      createUnityInstance(canvas, config, (progress) => {
+        drawCanvas(progress);
+      }).then((unityInstance) => {
+        window.unityInstance = unityInstance;
+        setTimeout(() => {
+          loadingCover.style.display = "none";
+          logo_loaded = true;
+        }, 2000);
+      }).catch((message) => {
+        alert(message);
+      });
+    };
+    var logo_loaded = false;
+    var logo_loading_percent = 0;
+
+    window.onresize = () => {
+      drawCanvas(logo_loading_percent);
+    }
+    window.onload = () => {
+      drawCanvas(logo_loading_percent);
+    }
+
+    var logo_canvas = document.getElementById("logo-canvas");
+    function drawCanvas(_percent = 0) {
+      if (logo_loaded) {
+        return;
+      }
+      resizeLogoCanvas();
+      var ctx = logo_canvas.getContext("2d");
+      var ld_bar = document.getElementById("ld_bar");
+      var ld_mask = document.getElementById("ld_mask");
+      var ld_bar_mask = document.getElementById("ld_bar_mask");
+      var _sw = logo_canvas.width / 1920;
+      var _sh = logo_canvas.height / 1080;
+
+      if (_percent > 1) {
+        _percent = 1;
+      }
+      //Mask
+      var maskbar_W = 639;
+
+      var _fl1 = ((1920 - maskbar_W) / 2) + _percent * maskbar_W;
+
+      var _fw = maskbar_W - _percent * maskbar_W;
+      ctx.drawImage(ld_bar, 624 * _sw, logo_canvas.height - (140 * _sh), 672 * _sw, 64 * _sh);
+      ctx.drawImage(ld_mask, _fl1 * _sw, logo_canvas.height - (122 * _sh), _fw * _sw, 27 * _sh);
+      ctx.drawImage(ld_bar_mask, 624 * _sw, logo_canvas.height - (140 * _sh), 672 * _sw, 64 * _sh);
+    }
+    function resizeLogoCanvas() {
+      var _w = window.innerWidth;
+      var _h = window.innerHeight;
+      var _nw = _h * 16 / 9;
+      if (_nw <= _w) {
+        logo_canvas.width = _nw;
+        logo_canvas.height = _h;
+      }
+      else {
+        logo_canvas.width = _w;
+        logo_canvas.height = _w * 9 / 16;
+      }
+    }
+
+
+    document.body.appendChild(script);
+  </script>
+
+</body>
+
+</html>
